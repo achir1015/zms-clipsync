@@ -26,10 +26,13 @@ https://github.com/user-attachments/assets/e42d226d-4349-4569-b79d-0410572379fa
 
 ## 平台
 
-| 平台 | 狀態 |
+| 平台 | 下載／安裝 |
 |---|---|
-| Windows 11 | 開發中（v0.9.0） |
-| macOS、線上版、iPhone／iPad（線上安裝）、Android | 接續完成 |
+| Windows 11 | [Releases](https://github.com/achir1015/zms-clipsync/releases/latest) 的 `ZMSClipSync-Setup-*.exe` |
+| macOS（Apple 公證） | Releases 的 `ZMSClipSync-*-mac.dmg`；自動貼回要開「輔助使用」 |
+| 線上版 | https://achir1015.github.io/zms-clipsync/ |
+| iPhone／iPad | Safari 開 https://achir1015.github.io/zms-clipsync/ios/ 按「安裝」 |
+| Android | Releases 的 `ZMSClipSync-*-android.apk`；複製後切回 App 自動記錄，也可從「分享」送進來 |
 
 ## 開發
 
@@ -38,6 +41,8 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 .venv\Scripts\python tools\dev_server.py 8990   # 瀏覽器開 http://127.0.0.1:8990/?k=dev
 .venv\Scripts\python tools\build_windows.py     # 打包 Windows 安裝檔
+.venv\Scripts\python apps\android\build.py      # 打包 Android APK（金鑰 apps/android/zmsclipsync.jks 不放 git）
+bash tools/mac_in_terminal.sh                   # 在 Mac 上：簽章＋公證 dmg
 ```
 
 功能設計參考 SyncClipboard、UniClipboard、CrossPaste、EcoPaste、CopyQ、PasteBar 等開源剪貼簿工具的概念，全部重新撰寫。

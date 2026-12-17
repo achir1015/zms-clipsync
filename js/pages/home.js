@@ -80,7 +80,7 @@
       h('div', { class: 'grid2' },
         h('div', {},
           h('div', { class: 'card' }, h('h2', {}, '✍️ 貼上或輸入'), addBox, h('div', { class: 'acts' }, h('button', { class: 'primary', onclick: save }, '💾 存成一筆'), readBtn, autoBox),
-            P.native ? h('p', { class: 'hint small' }, '第一次讀取時 iPhone 會問「允許貼上」；到「設定 → 資料助秘剪貼簿 → 從其他 App 貼上」選「允許」就不會再問。') : null),
+            P.ios ? h('p', { class: 'hint small' }, '第一次讀取時 iPhone 會問「允許貼上」；到「設定 → 資料助秘剪貼簿 → 從其他 App 貼上」選「允許」就不會再問。') : P.android ? h('p', { class: 'hint small' }, 'Android 只讓畫面在前面的 App 讀剪貼簿：在別的 App 複製後切回這個 App 就會自動記錄；也可以在別的 App 按「分享」選「資料助秘剪貼簿」。') : null),
           syncCard,
           h('div', { class: 'card' }, h('h2', {}, '常用功能'), h('div', { class: 'quick-grid' },
             quick('📋', '剪貼簿歷史', '搜尋、分類、釘選', 'history'), quick('🔄', '多機互傳', '配對與收發', 'sync'),

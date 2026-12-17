@@ -136,7 +136,7 @@
         ck('apply', '收到時直接放進這台的剪貼簿（關閉則只存進歷史）'),
         h('div', { class: 'row-flex' }, h('span', {}, '接收：'), ck('text', '文字'), ck('image', '圖片'), ck('file', '檔案')),
         h('label', {}, '單筆上限（MB）', h('input', { type: 'number', min: 1, max: 200, value: o.maxMB || 30, style: { width: '90px' }, onchange: (e) => S.saveOpts({ maxMB: Number(e.target.value) || 30 }) }))),
-      P.native ? h('p', { class: 'hint small' }, 'iPhone／iPad App：複製東西後回到這個 App 就會自動記錄並傳給已配對的裝置；收到的文字、圖片會直接放進 iPhone 剪貼簿。') : !P.desktop ? h('p', { class: 'hint small' }, '線上版與手機版：瀏覽器不允許網頁在背景偷看剪貼簿，所以要在首頁按「讀取剪貼簿」或貼上；收到的內容按一下就能複製。') : null);
+      P.android ? h('p', { class: 'hint small' }, 'Android App：複製東西後切回這個 App（或用「分享」送進來）就會自動記錄並傳給已配對的裝置；收到的文字、圖片會直接放進手機剪貼簿。') : P.native ? h('p', { class: 'hint small' }, 'iPhone／iPad App：複製東西後回到這個 App 就會自動記錄並傳給已配對的裝置；收到的文字、圖片會直接放進 iPhone 剪貼簿。') : !P.desktop ? h('p', { class: 'hint small' }, '線上版與手機版：瀏覽器不允許網頁在背景偷看剪貼簿，所以要在首頁按「讀取剪貼簿」或貼上；收到的內容按一下就能複製。') : null);
     }
 
     function drawLog() {

@@ -28,3 +28,4 @@ tools/src/
 apps/ios/build/
 apps/ios/web/
 apps/ios/*.xcodeproj/
+apps/android/local.properties

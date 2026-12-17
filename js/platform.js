@@ -61,8 +61,10 @@
   P.mobileApp = P.ios || P.android;
   P.web = !P.desktop && !P.mobileApp;
 
-  /** iPhone／iPad App 的原生剪貼簿（不受瀏覽器限制：可讀寫圖片、不必先按按鈕） */
-  P.native = P.ios && global.ZMSIOS.call ? (cmd, ...a) => global.ZMSIOS.call(cmd, ...a) : null;
+  /** iPhone／iPad／Android App 的原生剪貼簿（不受瀏覽器限制：可讀寫圖片、不必先按按鈕） */
+  P.native = P.ios && global.ZMSIOS.call ? (cmd, ...a) => global.ZMSIOS.call(cmd, ...a)
+    : P.android && global.ZMSAndroid.clip ? async (cmd, ...a) => JSON.parse(global.ZMSAndroid.clip(cmd, JSON.stringify(a)))   // Android App 同樣格式
+    : null;
   P.ownCount = -1;                                  // App 自己寫入剪貼簿後的變更序號（自動記錄時略過，避免重複）
   const u8b64 = (u8) => { let bin = ''; for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(bin); };
   P.nativeWriteText = async (text) => { const r = await P.native('clip_write_text', String(text)); P.ownCount = r.count; return r; };

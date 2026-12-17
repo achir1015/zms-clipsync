@@ -185,6 +185,15 @@
     setTimeout(tick, 800);
   }
 
+  /** Android／iPhone：其他 App「分享」送來的文字或圖片，存成一筆（會照常傳給已配對的裝置） */
+  App.fromShare = async function (o) {
+    try {
+      const r = await global.LocalCore.call('clip_capture', { kind: o.kind, text: o.text, png: o.png, app: '分享' });
+      global.UI.toast(o.kind === 'image' ? '已收下分享的圖片' : '已收下分享的文字', 'ok');
+      return r;
+    } catch (e) { global.UI.toast(e.message, 'err'); }
+  };
+
   App.dispatch = function (ev) {
     clipListeners.forEach((fn) => { try { fn(ev); } catch (e) { console.error(e); } });
     if (ev.type === 'reload' && App.cur && App.cur.refresh) App.cur.refresh();
