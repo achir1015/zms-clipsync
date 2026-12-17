@@ -231,3 +231,10 @@ button.danger:hover { background: #fdecea; }
 .citem:has(> input[type=checkbox]) { grid-template-columns: 18px 26px 1fr auto; }
 .citem > input[type=checkbox] { margin: 4px 0 0; }
 #histBulk { padding: 6px 8px; background: #eef4ff; border-radius: 10px; margin-bottom: 6px; }
+
+/* 手機窄螢幕：右上按鈕只留圖示，避免超出畫面 */
+@media (max-width: 600px) {
+  .topbar .right .lbl { display: none; }
+  .topbar .right button { padding: 6px 9px; font-size: 17px; }
+  .dlg { max-width: calc(100vw - 24px); }
+}

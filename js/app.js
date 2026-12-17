@@ -38,14 +38,14 @@
     }
     const u = $('#btnUser');
     if (P.desktop && P.user) {
-      u.textContent = '👤 ' + P.user.name;
+      u.innerHTML = ''; u.append('👤', h('span', { class: 'lbl' }, ' ' + P.user.name));
       u.onclick = () => global.UI.menu(u, [
         { text: '修改密碼', run: changePw },
         { text: '登出', run: () => logout(false) },
         { text: '登出並取消「記住我」', run: () => logout(true) },
       ]);
     } else {
-      u.textContent = P.mobileApp ? '📱 手機版' : '🌐 線上版';
+      u.innerHTML = P.mobileApp ? '📱<span class="lbl"> 手機版</span>' : '🌐<span class="lbl"> 線上版</span>';
       u.onclick = () => App.go('admin');
     }
     const q = $('#btnQuick');
