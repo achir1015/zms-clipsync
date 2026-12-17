@@ -247,6 +247,18 @@
       fire({ type: 'clip', id: r[0], new: r[1], kind: 'text', local: true, manual: true, sensitive: !!c.sensitive });
       return { id: r[0] };
     },
+    /** iPhone／iPad App 讀到的剪貼簿（文字或 PNG base64）→ 存成一筆；和電腦版一樣會自動傳給已配對的裝置 */
+    async clip_capture(b) {
+      let r;
+      if (b.kind === 'image' && b.png) {
+        const bin = atob(b.png); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        r = await save('image', { image: u8, app: b.app || '' });
+      } else r = await save('text', { text: b.text, app: b.app || '' });
+      if (!r) return { id: 0 };
+      const c = await DB.get('clips', r[0]);
+      fire({ type: 'clip', id: r[0], new: r[1], kind: b.kind === 'image' ? 'image' : 'text', local: true, sensitive: !!c.sensitive });
+      return { id: r[0], new: r[1] };
+    },
     async clip_used(b) { const r = await DB.get('clips', +b.id); if (r) { r.use_count++; r.used_at = now(); await DB.put('clips', r); } return {}; },
     async text_copy(b) {
       let id = 0;
@@ -436,7 +448,10 @@
     if (!r) throw new BizError('內容是空白');
     await API.transfer_log({ dir: 'in', peer: src, kind, preview: (meta.text || meta.preview || ''), size: payload ? payload.length : new TextEncoder().encode(meta.text || '').length, clip_id: r[0] });
     let applied = false;
-    if (meta.apply && kind === 'text' && document.hasFocus()) { try { await navigator.clipboard.writeText(meta.text || ''); applied = true; } catch (e) { /* 瀏覽器要使用者剛按過按鈕才允許 */ } }
+    const NP = g.Platform;
+    if (meta.apply && NP && NP.native && (kind === 'text' || kind === 'image')) {        // iPhone／iPad App：原生剪貼簿，不必先按按鈕、圖片也可以
+      try { if (kind === 'text') await NP.nativeWriteText(meta.text || ''); else await NP.nativeWriteImage(await g.LocalCore.blob(r[0])); applied = true; } catch (e) { /* 略過 */ }
+    } else if (meta.apply && kind === 'text' && document.hasFocus()) { try { await navigator.clipboard.writeText(meta.text || ''); applied = true; } catch (e) { /* 瀏覽器要使用者剛按過按鈕才允許 */ } }
     fire({ type: 'clip', id: r[0], new: r[1], kind, local: false, source: src, applied });
     if (!applied && g.UI) g.UI.toast('📥 收到 ' + src + ' 傳來的' + ({ text: '文字', image: '圖片', file: '檔案' }[kind] || '') + '，到「剪貼簿歷史」按「複製」即可使用', 'ok');
     return { id: r[0], applied };

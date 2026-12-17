@@ -61,6 +61,13 @@
   P.mobileApp = P.ios || P.android;
   P.web = !P.desktop && !P.mobileApp;
 
+  /** iPhone／iPad App 的原生剪貼簿（不受瀏覽器限制：可讀寫圖片、不必先按按鈕） */
+  P.native = P.ios && global.ZMSIOS.call ? (cmd, ...a) => global.ZMSIOS.call(cmd, ...a) : null;
+  P.ownCount = -1;                                  // App 自己寫入剪貼簿後的變更序號（自動記錄時略過，避免重複）
+  const u8b64 = (u8) => { let bin = ''; for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(bin); };
+  P.nativeWriteText = async (text) => { const r = await P.native('clip_write_text', String(text)); P.ownCount = r.count; return r; };
+  P.nativeWriteImage = async (blob) => { const r = await P.native('clip_write_image', u8b64(new Uint8Array(await blob.arrayBuffer()))); if (r.status !== 'ok') throw new Error(r.message); P.ownCount = r.count; return r; };
+
   /** 這台裝置的平台名稱 */
   P.platformName = () => {
     if (P.ios) return /iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) ? 'iPad' : 'iPhone';
@@ -91,16 +98,19 @@
   /** 放進這台裝置的剪貼簿：電腦版交給程式核心（可放圖片、檔案）；網頁用瀏覽器剪貼簿（需要使用者剛按過按鈕） */
   P.copyClip = async (clip, opts) => {
     if (P.desktop) return P.api('clip_copy', Object.assign({ id: clip.id }, opts || {}));
+    if (clip.kind === 'text' && clip.text == null) clip = await P.api('clip_get', { id: clip.id });   // 清單只有摘要，要拿完整文字
+    if (P.native && clip.kind === 'text') return P.nativeWriteText(clip.text || '');
+    if (P.native && clip.kind === 'image') return P.nativeWriteImage(await P.mediaBlob(clip.id));
     if (clip.kind === 'text') return navigator.clipboard.writeText(clip.text || '');
     if (clip.kind === 'image' && global.ClipboardItem) {
       const b = await P.mediaBlob(clip.id);
       return navigator.clipboard.write([new global.ClipboardItem({ 'image/png': b })]);
     }
-    throw new Error('瀏覽器不能把檔案放進剪貼簿，請按「另存」');
+    throw new Error(P.mobileApp ? '手機不能把檔案放進剪貼簿，請按「另存」用分享選單存到檔案' : '瀏覽器不能把檔案放進剪貼簿，請按「另存」');
   };
   P.copyText = async (text, opts) => {
     if (P.desktop) return P.api('text_copy', Object.assign({ text }, opts || {}));
-    await navigator.clipboard.writeText(text);
+    if (P.native) await P.nativeWriteText(text); else await navigator.clipboard.writeText(text);
     if (opts && opts.save) return global.LocalCore.call('text_copy', Object.assign({ text }, opts));
     return {};
   };

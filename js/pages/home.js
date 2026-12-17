@@ -20,9 +20,18 @@
       if (!addBox.value.trim()) return global.UI.toast('請先貼上或輸入內容', 'err');
       try { await P.api('clip_add', { text: addBox.value }); addBox.value = ''; global.UI.toast('已存進剪貼簿歷史', 'ok'); refreshRecent(); } catch (e) { global.UI.toast(e.message, 'err'); }
     };
-    const readBtn = !P.desktop && navigator.clipboard && navigator.clipboard.readText ? h('button', { onclick: async () => {
+    const readBtn = P.native ? h('button', { onclick: async () => {
+      try {
+        const r = await global.App.readNativeClip(true);
+        if (!r || r.empty) global.UI.toast('剪貼簿是空的', 'err');
+        else { global.UI.toast(r.new === false ? '這筆已經在歷史裡（移到最上面）' : '已存進剪貼簿歷史', 'ok'); refreshRecent(); }
+      } catch (e) { global.UI.toast(e.message, 'err'); }
+    } }, '📥 讀取剪貼簿') : !P.desktop && navigator.clipboard && navigator.clipboard.readText ? h('button', { onclick: async () => {
       try { addBox.value = await navigator.clipboard.readText(); save(); } catch (e) { global.UI.toast('瀏覽器不允許讀取剪貼簿，請直接在框裡貼上', 'err'); }
     } }, '📥 讀取剪貼簿') : null;
+    const autoBox = P.native ? h('label', { class: 'small', style: { display: 'inline-flex', gap: '6px', alignItems: 'center', marginLeft: '8px' } },
+      h('input', { type: 'checkbox', checked: localStorage.getItem('cs.iosAuto') !== '0', onchange: (e) => localStorage.setItem('cs.iosAuto', e.target.checked ? '1' : '0') }),
+      '回到 App 時自動記錄剪貼簿') : null;
 
     const kpiBox = h('div', { class: 'kpis', id: 'homeKpis', style: { marginBottom: '14px' } });
     const drawKpis = (st) => {
@@ -70,7 +79,8 @@
       kpiBox,
       h('div', { class: 'grid2' },
         h('div', {},
-          h('div', { class: 'card' }, h('h2', {}, '✍️ 貼上或輸入'), addBox, h('div', { class: 'acts' }, h('button', { class: 'primary', onclick: save }, '💾 存成一筆'), readBtn)),
+          h('div', { class: 'card' }, h('h2', {}, '✍️ 貼上或輸入'), addBox, h('div', { class: 'acts' }, h('button', { class: 'primary', onclick: save }, '💾 存成一筆'), readBtn, autoBox),
+            P.native ? h('p', { class: 'hint small' }, '第一次讀取時 iPhone 會問「允許貼上」；到「設定 → 資料助秘剪貼簿 → 從其他 App 貼上」選「允許」就不會再問。') : null),
           syncCard,
           h('div', { class: 'card' }, h('h2', {}, '常用功能'), h('div', { class: 'quick-grid' },
             quick('📋', '剪貼簿歷史', '搜尋、分類、釘選', 'history'), quick('🔄', '多機互傳', '配對與收發', 'sync'),

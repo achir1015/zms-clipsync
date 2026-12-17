@@ -139,6 +139,7 @@
       P.onLoggedOut = () => { global.UI.toast('登入已過期，請重新登入', 'err'); setTimeout(() => location.reload(), 1500); };
     } else {
       await global.LocalCore.start();
+      if (P.native) iosClipWatch();
     }
     if (P.web && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => 0);
     $('#splash').remove();
@@ -159,6 +160,31 @@
   };
 
   // ---------------------------------------------------------------- 剪貼簿事件
+  /** iPhone／iPad App：回到 App、或開著 App 時（例如 iPad 分割畫面）剪貼簿有新內容就自動記錄。
+   *  只看變更序號不會跳出「允許貼上」；真的變了才讀取。可在首頁關掉（cs.iosAuto＝0）。 */
+  function iosClipWatch() {
+    let last = Number(localStorage.getItem('cs.iosCount') || -1), busy = false;
+    App.readNativeClip = async (force) => {
+      if (busy) return null;
+      busy = true;
+      try {
+        const i = await P.native('clip_info');
+        if (!force && (i.count === last || localStorage.getItem('cs.iosAuto') === '0')) return null;
+        last = i.count; localStorage.setItem('cs.iosCount', String(last));
+        if (!force && i.count === P.ownCount) return null;
+        if (!i.hasText && !i.hasImage && !i.hasURL) return force ? { id: 0, empty: true } : null;
+        const r = await P.native('clip_read');
+        if (r.kind === 'none') return force ? { id: 0, empty: true } : null;
+        return await global.LocalCore.call('clip_capture', { kind: r.kind, text: r.text, png: r.png, app: P.platformName() });
+      } finally { busy = false; }
+    };
+    const tick = () => { if (document.visibilityState === 'visible') App.readNativeClip(false).catch(() => 0); };
+    global.__zmsActive = tick;
+    document.addEventListener('visibilitychange', tick);
+    setInterval(tick, 2000);
+    setTimeout(tick, 800);
+  }
+
   App.dispatch = function (ev) {
     clipListeners.forEach((fn) => { try { fn(ev); } catch (e) { console.error(e); } });
     if (ev.type === 'reload' && App.cur && App.cur.refresh) App.cur.refresh();
@@ -204,7 +230,7 @@
       const it = items[i];
       if (!it) return;
       try {
-        if (it.tpl) { const r = await P.api('template_use', { id: it.id, paste: !copyOnly && P.desktop }); if (!P.desktop) await navigator.clipboard.writeText(r.text); }
+        if (it.tpl) { const r = await P.api('template_use', { id: it.id, paste: !copyOnly && P.desktop }); if (!P.desktop) { if (P.native) await P.nativeWriteText(r.text); else await navigator.clipboard.writeText(r.text); } }
         else {
           const c = it.kind === 'text' && !P.desktop ? await P.api('clip_get', { id: it.id }) : it;
           await P.copyClip(c, { paste: !copyOnly && P.desktop });

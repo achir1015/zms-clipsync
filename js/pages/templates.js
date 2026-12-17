@@ -35,7 +35,7 @@
     async function use(t, paste) {
       try {
         const r = await P.api('template_use', { id: t.id, paste });
-        if (!P.desktop) await navigator.clipboard.writeText(r.text);
+        if (!P.desktop) { if (P.native) await P.nativeWriteText(r.text); else await navigator.clipboard.writeText(r.text); }
         if (!paste) U.toast('已複製：' + r.text.slice(0, 30), 'ok');
         load();
       } catch (e) { U.toast(e.message, 'err'); }

@@ -25,3 +25,6 @@ packaging/mariadb-mac/
 tools/src/
 .claude/
 ~$*
+apps/ios/build/
+apps/ios/web/
+apps/ios/*.xcodeproj/
