@@ -1,4 +1,12 @@
-# 資料助秘跨裝置同步剪貼簿
+# 資料助秘跨裝置同步剪貼簿 https://achir1015.github.io/zms-clipsync/
+<img width="800" height="600" alt="image" src="https://github.com/user-attachments/assets/d05ebb7f-0432-4179-9ede-5dbf69d4a1bb" />
+<img width="480" height="365" alt="image" src="https://github.com/user-attachments/assets/3120e2a1-d6c1-435a-8c8a-d3d5fdca2531" />
+
+說明
+
+
+https://github.com/user-attachments/assets/e42d226d-4349-4569-b79d-0410572379fa
+
 
 複製一次，各平台都能貼：Windows、Mac、iPhone、iPad、Android 與線上版之間互傳文字、圖片與檔案，連歷史紀錄也能互相調閱。
 
