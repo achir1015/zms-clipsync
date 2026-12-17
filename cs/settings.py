@@ -60,6 +60,7 @@ def _mariadb_candidates():
     yield os.environ.get("CS_MARIADB_BIN", "")
     yield os.path.join(program_dir(), "mariadb", "bin")                                    # Windows 安裝版
     yield os.path.normpath(os.path.join(program_dir(), "..", "Resources", "mariadb", "bin"))  # macOS .app
+    yield os.path.join(program_dir(), "packaging", "mariadb" if os.name == "nt" else "mariadb-mac", "bin")  # 開發（原始碼執行）
     yield r"C:\mariadb\bin"
     pf = os.environ.get("ProgramFiles", r"C:\Program Files")
     if os.path.isdir(pf):
