@@ -191,7 +191,11 @@ final class Web: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate
         case "clip_info":
             replyHandler(clipInfo(), nil)
         case "clip_read":
-            replyHandler(clipRead(), nil)
+            // 讀其他 App 的內容時 iOS 會跳「允許貼上」並卡住呼叫的執行緒 → 放到背景執行，畫面才不會凍結
+            DispatchQueue.global(qos: .userInitiated).async {
+                let r = self.clipRead()
+                DispatchQueue.main.async { replyHandler(r, nil) }
+            }
         case "clip_write_text":
             UIPasteboard.general.string = s(0)
             replyHandler(["status": "ok", "count": UIPasteboard.general.changeCount], nil)
