@@ -52,7 +52,7 @@
     q.classList.toggle('hide', !P.can('CLIP', 1));
     q.onclick = () => App.quickPaste();
     const hk = (P.state && P.state.hotkey) || {};
-    if (P.desktop && hk.combo) q.title = '快速貼上（' + hk.combo + '）';
+    if (P.desktop && hk.combo) q.title = '快速貼上（' + P.keyLabel(hk.combo) + '）';
     $('#syncBadge').onclick = () => P.can('SYNC', 1) && App.go('sync');
   }
 
@@ -222,7 +222,7 @@
       h('div', { class: 'top' }, h('b', {}, '⚡'), inp, h('button', { class: 'small', onclick: close }, '✕')),
       list,
       h('div', { class: 'foot' }, h('span', {}, 'Enter：貼到剛才的程式'), h('span', {}, 'Shift＋Enter：只複製'), h('span', {}, 'Esc：關閉'),
-        P.desktop ? h('span', {}, '在任何程式按 ' + (((P.state || {}).hotkey || {}).combo || 'Alt＋Shift＋V') + ' 叫出這個視窗') : null)));
+        P.desktop ? h('span', {}, '在任何程式按 ' + P.keyLabel(((P.state || {}).hotkey || {}).combo || 'Alt+Shift+V') + ' 叫出這個視窗') : null)));
     back.addEventListener('mousedown', (e) => { if (e.target === back) close(); });
     document.body.append(back);
     setTimeout(() => inp.focus(), 30);
@@ -230,13 +230,15 @@
       const it = items[i];
       if (!it) return;
       try {
+        let res;
         if (it.tpl) { const r = await P.api('template_use', { id: it.id, paste: !copyOnly && P.desktop }); if (!P.desktop) { if (P.native) await P.nativeWriteText(r.text); else await navigator.clipboard.writeText(r.text); } }
         else {
           const c = it.kind === 'text' && !P.desktop ? await P.api('clip_get', { id: it.id }) : it;
-          await P.copyClip(c, { paste: !copyOnly && P.desktop });
+          res = await P.copyClip(c, { paste: !copyOnly && P.desktop });
         }
         close();
-        if (copyOnly || !P.desktop) global.UI.toast('已複製到剪貼簿', 'ok');
+        if (res && res.need_ax) global.UI.toast('已複製，請按 ⌘V 貼上。要自動貼上：系統設定 → 隱私權與安全性 → 輔助使用，打開「資料助秘跨裝置同步剪貼簿」', 'err');
+        else if (copyOnly || !P.desktop) global.UI.toast('已複製到剪貼簿', 'ok');
       } catch (e) { global.UI.toast(e.message, 'err'); }
     };
     const draw = () => {

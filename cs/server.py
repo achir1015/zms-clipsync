@@ -11,6 +11,7 @@ import json
 import mimetypes
 import os
 import secrets
+import sys
 import threading
 import time
 import traceback
@@ -94,7 +95,7 @@ def api_state(h, q, body):
     a = SESSIONS.get(h.headers.get("X-Session") or "")
     out = dict(ready=STATE["ready"], error=STATE["error"], app=APP_NAME, version=APP_VERSION, credit=CREDIT,
                native=bool(STATE["native"]), funcs=[dict(id=f[0], name=f[1], desc=f[2]) for f in FUNCS],
-               roles=ROLES, last_user=STATE["st"].last_user if STATE["st"] else "", os=os.name)
+               roles=ROLES, last_user=STATE["st"].last_user if STATE["st"] else "", os=os.name, mac=sys.platform == "darwin")
     if STATE["ready"]:
         b = Base(STATE["db"])
         out["has_users"] = b.has_users()
@@ -211,7 +212,8 @@ def api_company(h, q, body):
         a.save_company(body.get("name"), body.get("options"))
         _apply_options(a.options())
     c = a.company()
-    from .hotkey_win import CHOICES
+    from . import clipsys
+    CHOICES = clipsys.hotkey().CHOICES if clipsys.SUPPORTED else []
     return dict(name=c.get("name", ""), options=a.options(), hotkeys=CHOICES, has_ai_key=bool(a.ai_key()),
                 data_dir=data_dir())
 
@@ -266,9 +268,10 @@ def api_clip_clear(h, q, body):
 
 def _write_os_clipboard(a, r):
     """把一筆歷史放回系統剪貼簿。"""
-    if os.name != "nt":
-        raise BizError("目前只有 Windows 版可以直接寫入剪貼簿")
-    from . import clip_win
+    from . import clipsys
+    if not clipsys.SUPPORTED:
+        raise BizError("這個作業系統還不能直接寫入剪貼簿")
+    clip_win = clipsys.clip()
     if r["kind"] == "text":
         clip_win.write_text(r.get("text") or "")
     elif r["kind"] == "image":
@@ -292,8 +295,8 @@ def api_clip_copy(h, q, body):
         r["text"] = body["text"]                     # 例如只複製純文字、去除格式後的版本
     _write_os_clipboard(a, r)
     a.clip_used(r["id"])
-    if body.get("paste"):
-        _paste_back()
+    if body.get("paste") and not _paste_back():
+        return dict(need_ax=True)
     return {}
 
 
@@ -308,26 +311,33 @@ def api_text_copy(h, q, body):
         r = a.clip_save("text", text=text, source=body.get("source") or "AI 助秘", app=body.get("app") or "",
                         category=body.get("category") or "")
         cid = r[0] if r else 0
-    if os.name == "nt" and body.get("copy", True):
-        from . import clip_win
-        clip_win.write_text(text)
-    if body.get("paste"):
-        _paste_back()
+    from . import clipsys
+    if clipsys.SUPPORTED and body.get("copy", True):
+        clipsys.clip().write_text(text)
+    if body.get("paste") and not _paste_back():
+        return dict(id=cid, need_ax=True)
     return dict(id=cid)
 
 
 def _paste_back():
+    """快速貼上：縮小本程式、切回剛才的程式並按「貼上」。Mac 沒有輔助使用權限時回傳 False（內容已在剪貼簿）。"""
     nat, hk = STATE.get("native"), STATE.get("hotkey")
-    if not nat or os.name != "nt":
-        return
+    from . import clipsys
+    if not nat or not clipsys.SUPPORTED:
+        return True
     prev = hk.prev_hwnd if hk else None
+    mod = clipsys.hotkey()
+    if sys.platform == "darwin" and not mod.trusted():
+        mod.trusted(prompt=True)
+        nat.minimize()
+        return False
 
     def go():
         nat.minimize()
-        from .hotkey_win import paste_into
         time.sleep(0.15)
-        paste_into(prev)
+        mod.paste_into(prev)
     threading.Thread(target=go, daemon=True).start()
+    return True
 
 
 def api_clip_wait(h, q, body):
@@ -395,9 +405,9 @@ def api_template_delete(h, q, body):
 def api_template_use(h, q, body):
     a = _sess(h, q)
     text = a.template_render(body.get("id"))
-    if body.get("copy", True) and os.name == "nt":
-        from . import clip_win
-        clip_win.write_text(text)
+    from . import clipsys
+    if body.get("copy", True) and clipsys.SUPPORTED:
+        clipsys.clip().write_text(text)
     if body.get("paste"):
         _paste_back()
     return dict(text=text)
@@ -479,7 +489,8 @@ def _receive(a, meta, payload):
     a.transfer_log("in", src, kind, (meta.get("text") or meta.get("preview") or "")[:200], len(payload or b"") or
                    len((meta.get("text") or "").encode("utf-8")), cid)
     applied = False
-    if meta.get("apply") and os.name == "nt":
+    from . import clipsys
+    if meta.get("apply") and clipsys.SUPPORTED:
         try:
             _write_os_clipboard(a, a.clip(cid))
             applied = True
@@ -729,7 +740,8 @@ def on_clipboard(r):
     """背景執行緒：本機剪貼簿有新內容。"""
     if not STATE["ready"] or not r or not r.get("kind"):
         return
-    from . import clip_win
+    from . import clipsys
+    clip_win = clipsys.clip()
     data = r.get("text") if r["kind"] == "text" else (r.get("image") if r["kind"] == "image" else r.get("files"))
     if clip_win.is_own_echo(clip_win.content_hash(r["kind"], data)):
         return
@@ -964,14 +976,13 @@ def start_database(st=None, watch=True, on_hotkey=None):
         except Exception:
             traceback.print_exc()
         db.close()
-        if watch and os.name == "nt" and not os.environ.get("CS_NO_WATCH"):
-            from .clip_win import Watcher
-            w = Watcher(on_clipboard)
+        from . import clipsys
+        if watch and clipsys.SUPPORTED and not os.environ.get("CS_NO_WATCH"):
+            w = clipsys.clip().Watcher(on_clipboard)
             w.start()
             STATE["watcher"] = w
             if on_hotkey:
-                from .hotkey_win import Hotkey
-                hk = Hotkey(on_hotkey)
+                hk = clipsys.hotkey().Hotkey(on_hotkey)
                 hk.set(o.get("hotkey") or "")
                 STATE["hotkey"] = hk
     except Exception as e:

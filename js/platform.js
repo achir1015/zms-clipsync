@@ -68,6 +68,14 @@
   P.nativeWriteText = async (text) => { const r = await P.native('clip_write_text', String(text)); P.ownCount = r.count; return r; };
   P.nativeWriteImage = async (blob) => { const r = await P.native('clip_write_image', u8b64(new Uint8Array(await blob.arrayBuffer()))); if (r.status !== 'ok') throw new Error(r.message); P.ownCount = r.count; return r; };
 
+  /** 快速鍵顯示：Mac 用 ⌥⇧V 寫法，Windows 用 Alt＋Shift＋V */
+  P.isMac = () => !!(P.desktop && P.state && P.state.mac);
+  P.keyLabel = (c) => {
+    if (!c) return '';
+    if (P.isMac()) return c.split('+').map((x) => ({ Alt: '⌥', Option: '⌥', Shift: '⇧', Cmd: '⌘', Ctrl: '⌃', Space: '空白鍵' })[x] || x).join('');
+    return c.replace(/\+/g, '＋');
+  };
+
   /** 這台裝置的平台名稱 */
   P.platformName = () => {
     if (P.ios) return /iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) ? 'iPad' : 'iPhone';

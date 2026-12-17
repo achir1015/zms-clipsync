@@ -53,7 +53,7 @@
       const skip = h('input', { value: o.skip_apps || '', disabled: ro });
       const kinds = String(o.sync_kinds || '').split(',');
       const kt = ck(kinds.includes('text')), ki = ck(kinds.includes('image')), kf = ck(kinds.includes('file'));
-      const hk = h('select', { disabled: ro }, h('option', { value: '' }, '（不使用快速鍵）'), (c.hotkeys || []).map((x) => h('option', { value: x, selected: x === o.hotkey }, x)));
+      const hk = h('select', { disabled: ro }, h('option', { value: '' }, '（不使用快速鍵）'), (c.hotkeys || []).map((x) => h('option', { value: x, selected: x === o.hotkey }, x.startsWith('（') ? x : P.keyLabel(x))));
       this.card(P.desktop ? '記錄規則（全公司共用）' : '記錄規則', ro ? h('p', { class: 'hint' }, '只有系統管理員可以修改。') : null,
         h('div', { class: 'form' },
           h('div', { class: 'row-flex' }, h('span', {}, '記錄：'), h('label', { class: 'small' }, ct, ' 文字'), h('label', { class: 'small' }, ci, ' 圖片'), h('label', { class: 'small' }, cf, ' 檔案')),

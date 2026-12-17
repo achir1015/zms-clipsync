@@ -9,7 +9,7 @@
   async function render(main) {
     const st = P.desktop ? await P.get('state') : {};
     const stats = await P.get('stats').catch(() => ({}));
-    const hk = (st.hotkey || {}).combo || '';
+    const hk = P.keyLabel((st.hotkey || {}).combo || '');
     const watchBtn = h('button', { id: 'homeWatch' });
     const setWatch = (on) => { watchBtn.textContent = on ? '⏸ 暫停記錄' : '▶ 繼續記錄'; watchBtn.className = on ? '' : 'primary'; watchBtn.dataset.on = on ? '1' : ''; };
     setWatch(st.watching !== false);

@@ -101,6 +101,13 @@ class NativeApi:
             if os.name != "nt":
                 self._window.restore()
                 self._window.show()
+                if sys.platform == "darwin":
+                    from PyObjCTools import AppHelper
+
+                    def act():
+                        from AppKit import NSApplication
+                        NSApplication.sharedApplication().activateIgnoringOtherApps_(True)
+                    AppHelper.callAfter(act)
                 return
             _wait_keys_released()
             _force_foreground(self._window.title)
