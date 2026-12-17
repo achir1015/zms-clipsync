@@ -1,0 +1,16 @@
+{
+  "name": "資料助秘跨裝置同步剪貼簿",
+  "short_name": "同步剪貼簿",
+  "description": "各平台之間互傳剪貼簿與歷史紀錄，六碼認證、點對點加密、AI 助秘",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f8fd",
+  "theme_color": "#1e5bb8",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

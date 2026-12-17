@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資料助秘跨裝置同步剪貼簿</title>
+<meta name="description" content="Windows、Mac、iPhone、iPad、Android 與線上版之間互傳剪貼簿與歷史紀錄：六碼隨機或固定碼認證、點對點加密、分類釘選、範本、AI 助秘摘要翻譯潤飾。">
+<meta name="theme-color" content="#1e5bb8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="同步剪貼簿">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" id="brand"><img src="icons/icon-192.png" alt=""><div><b>資料助秘</b><span>跨裝置同步剪貼簿</span></div></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="right">
+    <span id="syncBadge" title="多機互傳狀態"><i class="dot"></i><span>未配對</span></span>
+    <button id="btnQuick" class="ghost" title="快速貼上（Alt＋Shift＋V）">⚡ 快速貼上</button>
+    <button id="btnGuide" class="ghost" title="小柯用真人語音一步一步示範">🔊 語音教學</button>
+    <button id="btnUser" class="ghost" title="帳號"></button>
+  </div>
+</header>
+<main id="main"></main>
+<div id="splash"><img src="icons/icon-192.png" alt=""><p id="splashMsg">載入中…</p></div>
+
+<script src="js/version.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/platform.js"></script>
+<script src="js/fmt.js"></script>
+<script src="js/local/s2t.js"></script>
+<script src="js/local/core.js"></script>
+<script src="js/peerjs.min.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages/home.js"></script>
+<script src="js/pages/history.js"></script>
+<script src="js/pages/sync.js"></script>
+<script src="js/pages/ai.js"></script>
+<script src="js/pages/templates.js"></script>
+<script src="js/pages/admin.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/guide.js"></script>
+<script>App.start();</script>
+</body>
+</html>
